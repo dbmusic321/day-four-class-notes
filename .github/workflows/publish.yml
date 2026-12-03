@@ -1,0 +1,22 @@
+name: Publish classroom notes
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble video
+        run: |
+          for first in parts/*.000; do
+            base=$(basename "$first" .000)
+            cat parts/"$base".* > "public/assets/$base"
+          done
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4
